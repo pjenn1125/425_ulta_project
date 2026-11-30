@@ -8,7 +8,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
-from api.dependencies import get_current_user
+# from api.dependencies import get_current_user  # Temporarily disabled for Lab 5.
 from database import get_session
 from .schemas import OrderRead
 from .services import get_all_orders, get_order_by_id
@@ -16,7 +16,8 @@ from .services import get_all_orders, get_order_by_id
 router = APIRouter(
     prefix="/orders",
     tags=["Orders"],
-    dependencies=[Depends(get_current_user)],
+    # Lab 5:temporarily disable authentication for the SPA's read endpoints.
+    # dependencies=[Depends(get_current_user)],
 )
 
 @router.get(
