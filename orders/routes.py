@@ -3,9 +3,7 @@
 # File: routes.py
 # Description: Defines the order API endpoints for retrieving orders and their related items.
 
-from typing import List
-
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 
 # from api.dependencies import get_current_user  # Temporarily disabled for Lab 5.
@@ -19,16 +17,21 @@ router = APIRouter(
     # Lab 5:temporarily disable authentication for the SPA's read endpoints.
     # dependencies=[Depends(get_current_user)],
 )
+print("UPDATED ORDERS ROUTER LOADED")
 
 @router.get(
     "/",
-    response_model=List[OrderRead],
-    summary="Get all orders"
+    summary="Get orders with pagination and sorting"
 )
 def read_orders(
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    sort: str = Query(default="order_id"),
     session: Session = Depends(get_session)
 ):
-    return get_all_orders(session)
+    print("PAGINATED ORDERS FUNCTION CALLED", limit, offset, sort)
+
+    return get_all_orders(session, limit, offset, sort)
 
 
 @router.get(
@@ -49,11 +52,6 @@ def read_order(
         )
 
     return order
-
-
-from order_items.models import OrderItem
-from order_items.schemas import OrderItemRead
-
 #end point
 
 from order_items.models import OrderItem

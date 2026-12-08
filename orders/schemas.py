@@ -4,7 +4,6 @@
 # Description:Defines the order data schemas used to validate and return API responses.
 
 from datetime import date
-
 from sqlmodel import SQLModel
 
 

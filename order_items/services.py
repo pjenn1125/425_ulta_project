@@ -4,7 +4,6 @@
 # Description: Contains the functions used to retrieve order item records from the database.
 
 from sqlmodel import Session, select
-
 from .models import OrderItem
 
 

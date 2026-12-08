@@ -4,15 +4,68 @@
 # Description: Contains the functions used to retrieve product records from the database.
 
 from sqlmodel import Session, select
-
+from sqlalchemy import asc, desc, func, or_
 from .models import Product
 from .schemas import ProductUpdate, ProductCreate
 
-#retrieve all product records from the database
-def get_all_products(session: Session):
+
+# Retrieve products with pagination, sorting, and search
+def get_all_products(session: Session, limit: int = 10, offset: int = 0,
+                     sort: str = "product_id", q: str = ""):
+
     statement = select(Product)
+    #UPDATE: Improving code from Lab 3 errors - pagination & sorting
+    #NEW:Search by product name, brand, or category
+    if q:
+        statement = statement.where(
+            or_(
+                Product.product_name.ilike("%" + q + "%"),
+                Product.brand.ilike("%" + q + "%"),
+                Product.category.ilike("%" + q + "%")
+            )
+        )
+
+    #NEW: Count the matching products
+    count_statement = select(func.count()).select_from(statement.subquery())
+    total = session.exec(count_statement).one()
+
+    #NEW: Choose which field to sort by
+    sort_options = {
+        "product_id": Product.product_id,
+        "product_name": Product.product_name,
+        "brand": Product.brand,
+        "price": Product.price,
+        "category": Product.category
+    }
+
+    if sort.startswith("-"):
+        sort_field = sort[1:]
+        descending = True
+    else:
+        sort_field = sort
+        descending = False
+
+    if sort_field not in sort_options:
+        sort_field = "product_id"
+
+    # Apply sorting, pagination, and limit
+    if descending:
+        statement = statement.order_by(desc(sort_options[sort_field]))
+    else:
+        statement = statement.order_by(asc(sort_options[sort_field]))
+
+    statement = statement.offset(offset).limit(limit)
+
     products = session.exec(statement).all()
-    return products
+
+    #NEW: Return products and pagination information
+    return {
+        "items": products,
+        "total": total,
+        "limit": limit,
+        "offset": offset
+    }
+
 
 #get product by id
 def get_product_by_id(session: Session, product_id: int):

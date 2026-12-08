@@ -4,6 +4,7 @@
 # Description: creating endpoints
 
 from fastapi import APIRouter, Depends
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import Session
 from database import get_session
 from api.dependencies import get_current_user
@@ -25,12 +26,19 @@ def register(
     return register_user(session, user_data)
 
 
+#Login and generate an access token
 @router.post("/login", response_model=TokenResponse)
 def login(
-    user_data: LoginRequest,
+    user_data: OAuth2PasswordRequestForm = Depends(),
     session: Session = Depends(get_session),
 ):
-    return login_user(session, user_data)
+    login_request = LoginRequest(
+        username=user_data.username,
+        password=user_data.password
+    )
+
+    return login_user(session, login_request)
+
 
 
 #demonstrates endpoint-level authentication protection (Jennifer P.).

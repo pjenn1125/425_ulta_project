@@ -4,7 +4,6 @@
 # Description: Defines the OrderItem database table and its fields.
 
 from typing import Optional
-
 from sqlalchemy import Column, Integer
 from sqlmodel import SQLModel, Field
 

@@ -4,9 +4,8 @@
 # Description: Defines the product API endpoints for retrieving all products,
 # pagination, sorting, and search functionality.
 
-from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlmodel import Session, select, or_
+from sqlmodel import Session
 from api.dependencies import EmployeeDep, ManagerDep, get_current_user
 from database import get_session
 from .schemas import ProductRead, ProductCreate, ProductUpdate
@@ -23,17 +22,47 @@ router = APIRouter(
     dependencies=[Depends(get_current_user)],
 )
 
-# Get all products (Lab 2)
+# Get all products with pagination, sorting, and search (Lab 3)
 @router.get(
     "/",
-    response_model=list[ProductRead],
-    summary="Get all products")
-
+    summary="Get products with pagination, sorting, and search"
+)
 def read_products(
     _current_user: EmployeeDep,
-    session: Session = Depends(get_session),
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    sort: str = Query(default="product_id"),
+    q: str = Query(default=""),
+    session: Session = Depends(get_session)
 ):
-    return get_all_products(session)
+    return get_all_products(session, limit, offset, sort, q)
+
+
+#Lab 3: Pagination route
+@router.get(
+    "/paginate",
+    summary="Paginate products"
+)
+def paginate_products(
+    _current_user: EmployeeDep,
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    session: Session = Depends(get_session)
+):
+    return get_all_products(session, limit, offset)
+
+#Lab 3: Search route
+@router.get(
+    "/search",
+    summary="Search products"
+)
+def search_products(
+    _current_user: EmployeeDep,
+    q: str = Query(..., min_length=1),
+    session: Session = Depends(get_session)
+):
+    return get_all_products(session, q=q)
+
 
 
 # Search products (Lab 3 - Resource B)

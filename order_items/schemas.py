@@ -5,7 +5,6 @@
 
 from sqlmodel import SQLModel
 
-
 class OrderItemRead(SQLModel):
     order_item_id: int
     order_id: int

@@ -3,7 +3,6 @@
 # File: schemas.py
 # Description:
 
-
 from users.schemas import UserRead
 from sqlmodel import SQLModel
 
