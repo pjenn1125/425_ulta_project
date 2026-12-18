@@ -17,6 +17,7 @@ router = APIRouter(
     # dependencies=[Depends(get_current_user)],
 )
 print("UPDATED ORDERS ROUTER LOADED")
+print("ORDERS ROUTES FILE:", __file__)
 
 @router.get(
     "/",
