@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
+import AdminOnly from "./AdminOnly.jsx";
+import useAuth from "../hooks/useAuth.js";
 
 function Header() {
+  const { isAuthenticated, user } = useAuth();
+
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -23,6 +27,31 @@ function Header() {
           <Link className="nav-link" to="/orders">
             Orders
           </Link>
+          <Link className="nav-link" to="/products">
+            Products
+          </Link>
+          {isAuthenticated ? (
+            <>
+              <span className="nav-link">{user.username}</span>
+              <AdminOnly>
+                <Link className="nav-link" to="/admin">
+                  Admin
+                </Link>
+              </AdminOnly>
+              <Link className="nav-link" to="/logout">
+                Logout
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link className="nav-link" to="/login">
+                Login
+              </Link>
+              <Link className="nav-link" to="/register">
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

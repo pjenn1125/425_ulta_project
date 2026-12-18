@@ -1,25 +1,11 @@
 import { useCallback, useState } from "react";
-import axios from "axios";
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
-  headers: {
-    Accept: "application/json",
-  },
-});
-
-function getErrorMessage(error) {
-  const detail = error.response?.data?.detail;
-  if (typeof detail === "string") {
-    return detail;
-  }
-  if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg).filter(Boolean).join(" ");
-  }
-  return error.message || "An unexpected error occurred.";
-}
+import { useNavigate } from "react-router-dom";
+import { apiClient, getApiErrorMessage } from "../config/api.js";
+import useAuth from "./useAuth.js";
 
 function useAxios(resourcePath) {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -30,18 +16,24 @@ function useAxios(resourcePath) {
       setLoading(true);
       setError("");
       try {
-        const response = await api.get(url, { params });
+        const response = await apiClient.get(url, {
+          params,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         setData(response.data);
         return response.data;
       } catch (requestError) {
-        const message = getErrorMessage(requestError);
-        setError(message);
+        setError(getApiErrorMessage(requestError));
+        if (requestError.response?.status === 401 && token) {
+          logout();
+          navigate("/login", { replace: true });
+        }
         throw requestError;
       } finally {
         setLoading(false);
       }
     },
-    [],
+    [token, logout, navigate],
   );
 
   const getAll = useCallback(
