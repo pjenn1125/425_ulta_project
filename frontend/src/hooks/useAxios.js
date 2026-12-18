@@ -12,12 +12,15 @@ function useAxios(resourcePath) {
   const path = resourcePath.replace(/^\/+|\/+$/g, "");
 
   const request = useCallback(
-    async (url, params) => {
+    async (method, url, params, body) => {
       setLoading(true);
       setError("");
       try {
-        const response = await apiClient.get(url, {
+        const response = await apiClient.request({
+          method,
+          url,
           params,
+          data: body,
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         setData(response.data);
@@ -37,7 +40,7 @@ function useAxios(resourcePath) {
   );
 
   const getAll = useCallback(
-    (params = {}) => request(`/${path}/`, params),
+    (params = {}) => request("get", `/${path}/`, params),
     [path, request],
   );
 
@@ -47,7 +50,7 @@ function useAxios(resourcePath) {
         .split("/")
         .map((segment) => encodeURIComponent(segment))
         .join("/");
-      return request(`/${path}/${endpoint}`, undefined);
+      return request("get", `/${path}/${endpoint}`);
     },
     [path, request],
   );
