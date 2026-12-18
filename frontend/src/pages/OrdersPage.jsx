@@ -14,6 +14,7 @@ function formatDate(value) {
 
 function OrdersPage() {
   const { data: orders, loading, error, getAll } = useAxios("orders");
+  const ordersList = Array.isArray(orders) ? orders : [];
 
   useEffect(() => {
     getAll().catch(() => {});
@@ -31,20 +32,20 @@ function OrdersPage() {
         </div>
         {Array.isArray(orders) && (
           <div className="record-count">
-            <span className="count-number">{orders.length}</span>
-            <span>{orders.length === 1 ? "order" : "orders"}</span>
+            <span className="count-number">{ordersList.length}</span>
+            <span>{ordersList.length === 1 ? "order" : "orders"}</span>
           </div>
         )}
       </div>
 
       {loading && <LoadingMessage message="Loading orders…" />}
       {!loading && error && <ErrorMessage message={error} />}
-      {!loading && !error && Array.isArray(orders) && orders.length === 0 && (
+      {!loading && !error && ordersList.length === 0 && (
         <div className="empty-panel">There are no orders to display yet.</div>
       )}
-      {!loading && !error && Array.isArray(orders) && orders.length > 0 && (
+      {!loading && !error && ordersList.length > 0 && (
         <div className="orders-grid">
-          {orders.map((order) => (
+          {ordersList.map((order) => (
             <Link
               className="order-card"
               key={order.order_id}
