@@ -4,9 +4,18 @@ import ErrorMessage from "../../components/ErrorMessage.jsx";
 import LoadingMessage from "../../components/LoadingMessage.jsx";
 import useAxios from "../../hooks/useAxios.js";
 
+function formatDate(value) {
+  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 function OrdersPage() {
   const { data, loading, error, getAll } = useAxios("orders");
-  const orders = data?.items ?? [];
+  const orders = Array.isArray(data?.items) ? data.items : [];
+  const total = data?.total ?? orders.length;
 
   useEffect(() => {
     getAll().catch(() => {});
@@ -15,39 +24,45 @@ function OrdersPage() {
   return (
     <section className="page-wrap resource-page">
       <div className="page-heading">
-        <p className="eyebrow">ULTA BEAUTY · OPERATIONS</p>
-        <h1>Orders</h1>
-        <p className="section-description">Review recent customer orders.</p>
+        <div>
+          <p className="eyebrow">ORDER MANAGEMENT</p>
+          <h1>Orders</h1>
+          <p className="section-description">
+            Browse customer orders and open one to see its product details.
+          </p>
+        </div>
+        <div className="record-count">
+          <span className="count-number">{total}</span>
+          <span>{total === 1 ? "order" : "orders"}</span>
+        </div>
       </div>
       {loading && <LoadingMessage message="Loading orders…" />}
-      {error && <ErrorMessage message={error} />}
+      {!loading && error && <ErrorMessage message={error} />}
       {!loading && !error && orders.length === 0 && (
-        <p className="empty-state">No orders are available.</p>
+        <div className="empty-panel">There are no orders to display yet.</div>
       )}
-      {orders.length > 0 && (
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Order</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Date</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.order_id}>
-                  <td>
-                    <Link to={`/orders/${order.order_id}`}>#{order.order_id}</Link>
-                  </td>
-                  <td>{order.customer_id}</td>
-                  <td>{order.order_date}</td>
-                  <td>{order.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {!loading && !error && orders.length > 0 && (
+        <div className="orders-grid">
+          {orders.map((order) => (
+            <Link
+              className="order-card"
+              key={order.order_id}
+              to={`/orders/${order.order_id}`}
+            >
+              <div className="order-card-top">
+                <span className="order-number">Order #{order.order_id}</span>
+                <span className="card-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div className="order-card-meta">
+                <span className="meta-label">CUSTOMER</span>
+                <span>#{order.customer_id}</span>
+              </div>
+              <div className="order-card-footer">
+                <span>{formatDate(order.order_date)}</span>
+                <span className="status-pill">{order.status}</span>
+              </div>
+            </Link>
+          ))}
         </div>
       )}
     </section>

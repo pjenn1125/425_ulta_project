@@ -41,9 +41,9 @@ def get_all_orders(
 
     #Apply sorting
     if descending:
-        statement = statement.order_by(desc(sort_options[sort_field]))
+        statement = statement.order_by(sort_options[sort_field].desc())
     else:
-        statement = statement.order_by(asc(sort_options[sort_field]))
+        statement = statement.order_by(sort_options[sort_field].asc())
 
     # Apply pagination
     statement = statement.offset(offset).limit(limit)
