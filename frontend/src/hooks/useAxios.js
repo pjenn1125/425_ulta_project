@@ -54,8 +54,36 @@ function useAxios(resourcePath) {
     },
     [path, request],
   );
+  const create = useCallback(
+  (body) => request("post", `/${path}/`, {}, body),
+  [path, request],
+);
 
-  return { data, loading, error, getAll, get };
+const update = useCallback(
+  (body) => {
+    const endpoint = String(body.inventory_id || body.id)
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+
+    return request("put", `/${path}/${endpoint}`, {}, body);
+  },
+  [path, request],
+);;
+
+const remove = useCallback(
+  (id) => {
+    const endpoint = String(id)
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+
+    return request("delete", `/${path}/${endpoint}`);
+  },
+  [path, request],
+);
+
+  return { data, loading, error, getAll, get, create, update, remove };
 }
 
 export default useAxios;
