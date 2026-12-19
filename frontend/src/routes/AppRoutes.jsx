@@ -1,0 +1,34 @@
+import { Route, Routes } from "react-router-dom";
+import Layout from "../components/Layout.jsx";
+import AdminPage from "../pages/AdminPage.jsx";
+import HomePage from "../pages/HomePage.jsx";
+import NotFoundPage from "../pages/NotFoundPage.jsx";
+import OrderDetailPage from "../pages/orders/OrderDetailPage.jsx";
+import OrdersPage from "../pages/orders/OrdersPage.jsx";
+import ProductsPage from "../pages/products/ProductsPage.jsx";
+import UnauthorizedPage from "../pages/auth/UnauthorizedPage.jsx";
+import AuthRoutes from "./AuthRoutes.jsx";
+import PrivateRoute from "./PrivateRoute.jsx";
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        {AuthRoutes}
+        <Route path="unauthorized" element={<UnauthorizedPage />} />
+        <Route element={<PrivateRoute />}>
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:orderId" element={<OrderDetailPage />} />
+          <Route element={<PrivateRoute allowedRoles={[1]} />}>
+            <Route path="admin" element={<AdminPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
+
+export default AppRoutes;

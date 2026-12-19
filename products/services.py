@@ -4,25 +4,28 @@
 # Description: Contains the functions used to retrieve product records from the database.
 
 from sqlmodel import Session, select
-from sqlalchemy import asc, desc, func, or_
+from sqlalchemy import and_, asc, desc, func, or_
 from .models import Product
 from .schemas import ProductUpdate, ProductCreate
 
 
 # Retrieve products with pagination, sorting, and search
 def get_all_products(session: Session, limit: int = 10, offset: int = 0,
-                     sort: str = "product_id", q: str = ""):
+                     sort: str = "product_id", q: str = "", logic: str = "or"):
 
     statement = select(Product)
-    #UPDATE: Improving code from Lab 3 errors - pagination & sorting
-    #NEW:Search by product name, brand, or category
-    if q:
-        statement = statement.where(
+    terms = q.split()
+    if terms:
+        term_filters = [
             or_(
-                Product.product_name.ilike("%" + q + "%"),
-                Product.brand.ilike("%" + q + "%"),
-                Product.category.ilike("%" + q + "%")
+                Product.product_name.ilike(f"%{term}%"),
+                Product.brand.ilike(f"%{term}%"),
+                Product.category.ilike(f"%{term}%"),
             )
+            for term in terms
+        ]
+        statement = statement.where(
+            and_(*term_filters) if logic == "and" else or_(*term_filters)
         )
 
     #NEW: Count the matching products

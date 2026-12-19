@@ -4,13 +4,13 @@
 # Description:
 
 from users.schemas import UserRead
-from sqlmodel import SQLModel
+from sqlmodel import Field, SQLModel
 
 
 class RegisterRequest(SQLModel):
     username: str
     email: str
-    password: str
+    password: str = Field(min_length=8)
 
 
 #login and JWT response schemas added by Jennifer P.

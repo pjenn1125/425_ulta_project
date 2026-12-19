@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import ErrorMessage from "../components/ErrorMessage.jsx";
-import LoadingMessage from "../components/LoadingMessage.jsx";
-import useAxios from "../hooks/useAxios.js";
+import ErrorMessage from "../../components/ErrorMessage.jsx";
+import LoadingMessage from "../../components/LoadingMessage.jsx";
+import useAxios from "../../hooks/useAxios.js";
 
 function formatDate(value) {
   return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
@@ -13,8 +13,9 @@ function formatDate(value) {
 }
 
 function OrdersPage() {
-  const { data: orders, loading, error, getAll } = useAxios("orders");
-  const ordersList = Array.isArray(orders) ? orders : [];
+  const { data, loading, error, getAll } = useAxios("orders");
+  const orders = Array.isArray(data?.items) ? data.items : [];
+  const total = data?.total ?? orders.length;
 
   useEffect(() => {
     getAll().catch(() => {});
@@ -30,34 +31,27 @@ function OrdersPage() {
             Browse customer orders and open one to see its product details.
           </p>
         </div>
-        {Array.isArray(orders) && (
-          <div className="record-count">
-            <span className="count-number">{ordersList.length}</span>
-            <span>{ordersList.length === 1 ? "order" : "orders"}</span>
-          </div>
-        )}
+        <div className="record-count">
+          <span className="count-number">{total}</span>
+          <span>{total === 1 ? "order" : "orders"}</span>
+        </div>
       </div>
-
       {loading && <LoadingMessage message="Loading orders…" />}
       {!loading && error && <ErrorMessage message={error} />}
-      {!loading && !error && ordersList.length === 0 && (
+      {!loading && !error && orders.length === 0 && (
         <div className="empty-panel">There are no orders to display yet.</div>
       )}
-      {!loading && !error && ordersList.length > 0 && (
+      {!loading && !error && orders.length > 0 && (
         <div className="orders-grid">
-          {ordersList.map((order) => (
+          {orders.map((order) => (
             <Link
               className="order-card"
               key={order.order_id}
               to={`/orders/${order.order_id}`}
             >
               <div className="order-card-top">
-                <span className="order-number">
-                  Order #{order.order_id}
-                </span>
-                <span className="card-arrow" aria-hidden="true">
-                  ↗
-                </span>
+                <span className="order-number">Order #{order.order_id}</span>
+                <span className="card-arrow" aria-hidden="true">↗</span>
               </div>
               <div className="order-card-meta">
                 <span className="meta-label">CUSTOMER</span>

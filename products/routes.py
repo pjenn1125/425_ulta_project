@@ -4,6 +4,8 @@
 # Description: Defines the product API endpoints for retrieving all products,
 # pagination, sorting, and search functionality.
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 from api.dependencies import EmployeeDep, ManagerDep, get_current_user
@@ -33,9 +35,10 @@ def read_products(
     offset: int = Query(default=0, ge=0),
     sort: str = Query(default="product_id"),
     q: str = Query(default=""),
+    logic: Literal["and", "or"] = Query(default="or"),
     session: Session = Depends(get_session)
 ):
-    return get_all_products(session, limit, offset, sort, q)
+    return get_all_products(session, limit, offset, sort, q, logic)
 
 
 #Lab 3: Pagination route
@@ -59,9 +62,10 @@ def paginate_products(
 def search_products(
     _current_user: EmployeeDep,
     q: str = Query(..., min_length=1),
+    logic: Literal["and", "or"] = Query(default="or"),
     session: Session = Depends(get_session)
 ):
-    return get_all_products(session, q=q)
+    return get_all_products(session, q=q, logic=logic)
 
 
 
