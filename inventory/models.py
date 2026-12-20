@@ -2,9 +2,7 @@
 # Date: 10/20/2026
 # File: models.py
 # Description: Defines the Inventory database table and its fields.
-
 from typing import Optional
-
 from sqlalchemy import Column, Integer, String
 from sqlmodel import SQLModel, Field
 

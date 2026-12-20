@@ -9,7 +9,7 @@
 from sqlmodel import Session, select
 from fastapi import HTTPException, status
 from jose import JWTError, jwt
-from dotenv import load_dotenv
+from dotenv import load_dotenv, find_dotenv
 from datetime import datetime, timedelta, timezone
 import os
 
@@ -21,7 +21,7 @@ from auth.schemas import LoginRequest, RegisterRequest, TokenResponse
 
 
 def _jwt_settings() -> tuple[str, str, int]:
-    load_dotenv()
+    load_dotenv(find_dotenv(usecwd=True), override=True)
     secret_key = os.getenv("SECRET_KEY")
     algorithm = os.getenv("ALGORITHM", "HS256")
     expiration_minutes = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60")

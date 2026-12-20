@@ -20,6 +20,7 @@ function Header() {
             ULTA <span>BEAUTY</span>
           </span>
         </Link>
+
         <nav className="primary-nav" aria-label="Main navigation">
           <Link className="nav-link" to="/">
             Home
@@ -30,6 +31,10 @@ function Header() {
           <Link className="nav-link" to="/products">
             Products
           </Link>
+          <Link className="nav-link" to="/inventory">
+            Inventory
+          </Link>
+
           {isAuthenticated ? (
             <>
               <span className="nav-link">{user.username}</span>
