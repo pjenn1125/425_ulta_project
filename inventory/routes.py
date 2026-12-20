@@ -3,15 +3,11 @@
 # File: routes.py
 # Description: Defines the inventory API endpoints for retrieving inventory records and product inventory.
 from typing import List
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
-
 from api.dependencies import EmployeeDep, AdminDep, get_current_user
 from database import get_session
-
 from .schemas import InventoryRead, InventoryCreate, InventoryUpdate
-
 from .services import (
     get_all_inventory,
     get_inventory_by_id,

@@ -59,26 +59,27 @@ function useAxios(resourcePath) {
   [path, request],
 );
 
+
 const update = useCallback(
   (body) => {
-    const endpoint = String(body.inventory_id || body.id)
+    const recordId =
+      body.inventory_id ||
+      body.product_id ||
+      body.customer_id ||
+      body.order_id ||
+      body.user_id ||
+      body.id;
+
+    if (!recordId) {
+      throw new Error("A record ID is required to update this item.");
+    }
+
+    const endpoint = String(recordId)
       .split("/")
       .map((segment) => encodeURIComponent(segment))
       .join("/");
 
     return request("put", `/${path}/${endpoint}`, {}, body);
-  },
-  [path, request],
-);;
-
-const remove = useCallback(
-  (id) => {
-    const endpoint = String(id)
-      .split("/")
-      .map((segment) => encodeURIComponent(segment))
-      .join("/");
-
-    return request("delete", `/${path}/${endpoint}`);
   },
   [path, request],
 );

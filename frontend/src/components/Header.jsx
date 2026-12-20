@@ -20,6 +20,7 @@ function Header() {
             ULTA <span>BEAUTY</span>
           </span>
         </Link>
+
         <nav className="primary-nav" aria-label="Main navigation">
           <Link className="nav-link" to="/">
             Home

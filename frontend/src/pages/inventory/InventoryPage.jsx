@@ -1,9 +1,21 @@
-import { Fragment, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import AdminOnly from "../../components/AdminOnly.jsx";
+import { useEffect, useState } from "react";
 import ErrorMessage from "../../components/ErrorMessage.jsx";
 import LoadingMessage from "../../components/LoadingMessage.jsx";
 import useAxios from "../../hooks/useAxios.js";
+import useAuth from "../../hooks/useAuth.js";
+import { useNavigate } from "react-router-dom";
+
+function InventoryPage() {
+  const {
+    data: inventoryData,
+    loading: inventoryLoading,
+    error: inventoryError,
+    getAll: getInventory,
+    update,
+    remove,
+  } = useAxios("inventory");
+
+  const navigate = useNavigate();
 
 function InventoryPage() {
   const {
@@ -54,6 +66,23 @@ function InventoryPage() {
     event.preventDefault();
     const inventoryId = editingId;
 
+    setValidationErrors(errors);
+  }
+
+  function startEditing(item) {
+    setEditingId(item.inventory_id);
+    setEditProductId(String(item.product_id));
+    setEditQuantity(String(item.quantity_in_stock));
+    setEditLocation(item.warehouse_location);
+    setFormError("");
+    setValidationErrors({});
+  }
+
+  async function handleUpdate(event) {
+    event.preventDefault();
+    setFormError("");
+    setValidationErrors({});
+
     try {
       await update({
         inventory_id: inventoryId,
@@ -75,6 +104,24 @@ function InventoryPage() {
       setDeletingId(null);
     } catch {
       // The request hook exposes the API error in inventoryError.
+    }
+  }
+
+  async function handleDelete(id) {
+    setFormError("");
+
+    try {
+      await remove(id);
+      await getInventory();
+      setDeletingId(null);
+    } catch (requestError) {
+      const detail = requestError.response?.data?.detail;
+
+      setFormError(
+        typeof detail === "string"
+          ? detail
+          : "Unable to delete inventory."
+      );
     }
   }
 
