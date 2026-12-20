@@ -84,6 +84,18 @@ const update = useCallback(
   [path, request],
 );
 
+  const remove = useCallback(
+    (id) => {
+      const endpoint = String(id)
+        .split("/")
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+
+      return request("delete", `/${path}/${endpoint}`);
+    },
+    [path, request],
+  );
+
   return { data, loading, error, getAll, get, create, update, remove };
 }
 
