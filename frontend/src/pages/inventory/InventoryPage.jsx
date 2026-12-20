@@ -17,32 +17,34 @@ function InventoryPage() {
 
   const navigate = useNavigate();
 
+function InventoryPage() {
+  const {
+    data: inventoryData,
+    loading: inventoryLoading,
+    error: inventoryError,
+    getAll: getInventory,
+    update,
+    remove,
+  } = useAxios("inventory");
   const {
     data: productsData,
     loading: productsLoading,
     error: productsError,
     getAll: getProducts,
   } = useAxios("products");
-
-  const { user } = useAuth();
-  const isAdmin = user?.role_id === 1;
-
-  const [formError, setFormError] = useState("");
-  const [validationErrors, setValidationErrors] = useState({});
-
   const [editingId, setEditingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-
-  const [editProductId, setEditProductId] = useState("");
-  const [editQuantity, setEditQuantity] = useState("");
-  const [editLocation, setEditLocation] = useState("");
+  const [editValues, setEditValues] = useState({
+    product_id: "",
+    quantity_in_stock: "",
+    warehouse_location: "",
+  });
 
   const inventory = Array.isArray(inventoryData) ? inventoryData : [];
-
-  const products = Array.isArray(productsData)
-    ? productsData
-    : Array.isArray(productsData?.items)
-      ? productsData.items
+  const products = Array.isArray(productsData?.items)
+    ? productsData.items
+    : Array.isArray(productsData)
+      ? productsData
       : [];
 
   useEffect(() => {
@@ -50,18 +52,19 @@ function InventoryPage() {
     getProducts().catch(() => {});
   }, [getInventory, getProducts]);
 
-  function handleValidationError(detail) {
-    const errors = {};
+  function startEditing(item) {
+    setDeletingId(null);
+    setEditingId(item.inventory_id);
+    setEditValues({
+      product_id: String(item.product_id),
+      quantity_in_stock: String(item.quantity_in_stock),
+      warehouse_location: item.warehouse_location,
+    });
+  }
 
-    if (Array.isArray(detail)) {
-      detail.forEach((item) => {
-        const field = item.loc?.[item.loc.length - 1];
-
-        if (field) {
-          errors[field] = item.msg;
-        }
-      });
-    }
+  async function saveEdit(event) {
+    event.preventDefault();
+    const inventoryId = editingId;
 
     setValidationErrors(errors);
   }
@@ -82,28 +85,25 @@ function InventoryPage() {
 
     try {
       await update({
-        inventory_id: editingId,
-        product_id: Number(editProductId),
-        quantity_in_stock: Number(editQuantity),
-        warehouse_location: editLocation.trim(),
+        inventory_id: inventoryId,
+        product_id: Number(editValues.product_id),
+        quantity_in_stock: Number(editValues.quantity_in_stock),
+        warehouse_location: editValues.warehouse_location.trim(),
       });
-
       await getInventory();
-
       setEditingId(null);
-      setEditProductId("");
-      setEditQuantity("");
-      setEditLocation("");
-    } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
+    } catch {
+      // The request hook exposes the API error in inventoryError.
+    }
+  }
 
-      if (Array.isArray(detail)) {
-        handleValidationError(detail);
-      } else if (typeof detail === "string") {
-        setFormError(detail);
-      } else {
-        setFormError("Unable to update inventory.");
-      }
+  async function confirmDelete(inventoryId) {
+    try {
+      await remove(inventoryId);
+      await getInventory();
+      setDeletingId(null);
+    } catch {
+      // The request hook exposes the API error in inventoryError.
     }
   }
 
@@ -126,7 +126,6 @@ function InventoryPage() {
   }
 
   const loading = inventoryLoading || productsLoading;
-  const error = inventoryError || productsError;
 
   return (
     <section className="page-wrap resource-page">
@@ -138,181 +137,178 @@ function InventoryPage() {
             View product quantities and warehouse locations.
           </p>
         </div>
-
-        <div className="record-count">
-          <span className="count-number">{inventory.length}</span>
-          <span>records</span>
+        <div className="inventory-heading-actions">
+          <div className="record-count">
+            <span className="count-number">{inventory.length}</span>
+            <span>records</span>
+          </div>
+          <AdminOnly>
+            <Link className="button button-primary inventory-add-button" to="/inventory/new">
+              Add Inventory
+            </Link>
+          </AdminOnly>
         </div>
       </div>
 
-      {isAdmin && (
-        <button
-          type="button"
-          onClick={() => navigate("/inventory/new")}
-        >
-          Add Inventory
-        </button>
+      {inventoryError && <ErrorMessage message={inventoryError} />}
+      {productsError && <ErrorMessage message={productsError} />}
+      {loading && <LoadingMessage message="Loading inventory…" />}
+      {!loading && !inventoryError && !productsError && inventory.length === 0 && (
+        <div className="empty-panel">There are no inventory records to display yet.</div>
       )}
+      {!loading && !inventoryError && !productsError && inventory.length > 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Inventory ID</th>
+                <th scope="col">Product</th>
+                <th className="numeric-cell" scope="col">Quantity</th>
+                <th scope="col">Warehouse Location</th>
+                <AdminOnly>
+                  <th scope="col">Actions</th>
+                </AdminOnly>
+              </tr>
+            </thead>
+            <tbody>
+              {inventory.map((item) => {
+                const product = products.find(
+                  (entry) => entry.product_id === item.product_id,
+                );
 
-      {loading && <LoadingMessage message="Loading inventory..." />}
-
-      {!loading && error && <ErrorMessage message={error} />}
-
-      {!loading && !error && inventory.length === 0 && (
-        <div className="empty-panel">
-          There are no inventory records to display yet.
-        </div>
-      )}
-
-      {!loading && !error && inventory.length > 0 && (
-        <div className="orders-grid">
-          {inventory.map((item) => {
-            return (
-              <div className="order-card" key={item.inventory_id}>
-                <div className="order-card-top">
-                  <span className="order-number">
-                    {item.product_name}
-                  </span>
-                </div>
-
-                <div className="order-card-meta">
-                  <span className="meta-label">BRAND</span>
-                  <span>{item.brand}</span>
-                </div>
-
-                <div className="order-card-meta">
-                  <span className="meta-label">
-                    QUANTITY IN STOCK
-                  </span>
-                  <span>{item.quantity_in_stock}</span>
-                </div>
-
-                <div className="order-card-footer">
-                  <span>{item.warehouse_location}</span>
-                  <span>Inventory #{item.inventory_id}</span>
-                </div>
-
-                {isAdmin && (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => startEditing(item)}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeletingId(item.inventory_id)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                )}
-
-                {deletingId === item.inventory_id && (
-                  <div className="delete-confirmation">
-                    <p>
-                      Are you sure you want to delete this inventory record?
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.inventory_id)}
-                    >
-                      Yes, Delete
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeletingId(null)}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
-
-                {editingId === item.inventory_id && isAdmin && (
-                  <form
-                    onSubmit={handleUpdate}
-                    className="inventory-form"
-                  >
-                    <h3>Edit Inventory Record</h3>
-
-                    <label>Product</label>
-                    <select
-                      value={editProductId}
-                      onChange={(event) =>
-                        setEditProductId(event.target.value)
-                      }
-                      required
-                    >
-                      {products.map((product) => (
-                        <option
-                          key={product.product_id}
-                          value={product.product_id}
-                        >
-                          {product.product_name} - {product.brand}
-                        </option>
-                      ))}
-                    </select>
-
-                    {validationErrors.product_id && (
-                      <p>{validationErrors.product_id}</p>
+                return (
+                  <Fragment key={item.inventory_id}>
+                    <tr>
+                      <td>{item.inventory_id}</td>
+                      <td>
+                        {product?.product_name || `Product #${item.product_id}`}
+                        {product?.brand ? ` · ${product.brand}` : ""}
+                      </td>
+                      <td className="numeric-cell">{item.quantity_in_stock}</td>
+                      <td>{item.warehouse_location}</td>
+                      <AdminOnly>
+                        <td className="inventory-actions">
+                          <button
+                            className="table-action"
+                            onClick={() => startEditing(item)}
+                            type="button"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="table-action table-action-danger"
+                            onClick={() => {
+                              setEditingId(null);
+                              setDeletingId(item.inventory_id);
+                            }}
+                            type="button"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </AdminOnly>
+                    </tr>
+                    {editingId === item.inventory_id && (
+                      <tr>
+                        <td colSpan="5">
+                          <form className="inventory-edit-form" onSubmit={saveEdit}>
+                            <label>
+                              Product
+                              <select
+                                onChange={(event) =>
+                                  setEditValues({
+                                    ...editValues,
+                                    product_id: event.target.value,
+                                  })
+                                }
+                                required
+                                value={editValues.product_id}
+                              >
+                                <option value="">Select a product</option>
+                                {products.map((entry) => (
+                                  <option key={entry.product_id} value={entry.product_id}>
+                                    {entry.product_name} — {entry.brand}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Quantity in stock
+                              <input
+                                min="0"
+                                onChange={(event) =>
+                                  setEditValues({
+                                    ...editValues,
+                                    quantity_in_stock: event.target.value,
+                                  })
+                                }
+                                required
+                                type="number"
+                                value={editValues.quantity_in_stock}
+                              />
+                            </label>
+                            <label>
+                              Warehouse location
+                              <input
+                                minLength="2"
+                                onChange={(event) =>
+                                  setEditValues({
+                                    ...editValues,
+                                    warehouse_location: event.target.value,
+                                  })
+                                }
+                                required
+                                value={editValues.warehouse_location}
+                              />
+                            </label>
+                            <div className="inventory-actions">
+                              <button className="table-action" type="submit">
+                                Save
+                              </button>
+                              <button
+                                className="table-action"
+                                onClick={() => setEditingId(null)}
+                                type="button"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
                     )}
-
-                    <label>Quantity in Stock</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={editQuantity}
-                      onChange={(event) =>
-                        setEditQuantity(event.target.value)
-                      }
-                      required
-                    />
-
-                    {validationErrors.quantity_in_stock && (
-                      <p>{validationErrors.quantity_in_stock}</p>
+                    {deletingId === item.inventory_id && (
+                      <tr>
+                        <td colSpan="5">
+                          <div className="inventory-delete-confirmation" role="alert">
+                            <span>
+                              Delete inventory record #{item.inventory_id}?
+                            </span>
+                            <div className="inventory-actions">
+                              <button
+                                className="table-action table-action-danger"
+                                onClick={() => confirmDelete(item.inventory_id)}
+                                type="button"
+                              >
+                                Confirm delete
+                              </button>
+                              <button
+                                className="table-action"
+                                onClick={() => setDeletingId(null)}
+                                type="button"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                     )}
-
-                    <label>Warehouse Location</label>
-                    <input
-                      type="text"
-                      value={editLocation}
-                      onChange={(event) =>
-                        setEditLocation(event.target.value)
-                      }
-                      required
-                    />
-
-                    {validationErrors.warehouse_location && (
-                      <p>{validationErrors.warehouse_location}</p>
-                    )}
-
-                    {formError && (
-                      <ErrorMessage message={formError} />
-                    )}
-
-                    <button type="submit">
-                      Save Changes
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingId(null);
-                        setFormError("");
-                        setValidationErrors({});
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </form>
-                )}
-              </div>
-            );
-          })}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </section>

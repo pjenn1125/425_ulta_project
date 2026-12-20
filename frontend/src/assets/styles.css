@@ -744,3 +744,183 @@ a {
     font-size: 9px;
   }
 }
+
+.resource-page .page-heading h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.search-form {
+  margin: 24px 0 30px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.search-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.search-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.search-controls input,
+.search-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.logic-select {
+  display: grid;
+  gap: 6px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table th {
+  background: var(--berry-soft);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.data-table tbody tr:hover {
+  background: #fff7fb;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.numeric-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.inventory-heading-actions,
+.inventory-actions,
+.inventory-delete-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inventory-add-button {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.inventory-create-form {
+  display: grid;
+  width: min(100%, 520px);
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.inventory-create-form label,
+.inventory-edit-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inventory-create-form input,
+.inventory-create-form select,
+.inventory-edit-form input,
+.inventory-edit-form select {
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.inventory-edit-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.table-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-action-danger {
+  border-color: #efc3d7;
+  color: #a00050;
+}
+
+.inventory-delete-confirmation {
+  justify-content: space-between;
+}
+
+@media (max-width: 640px) {
+  .search-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .search-controls button {
+    width: 100%;
+  }
+
+  .page-heading,
+  .inventory-heading-actions,
+  .inventory-delete-confirmation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .inventory-edit-form {
+    grid-template-columns: 1fr;
+  }
+}

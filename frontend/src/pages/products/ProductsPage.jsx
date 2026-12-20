@@ -73,6 +73,7 @@ function ProductsPage() {
           <table className="data-table">
             <thead>
               <tr>
+                <th className="numeric-cell" scope="col">Product ID</th>
                 <th scope="col">Product</th>
                 <th scope="col">Brand</th>
                 <th scope="col">Category</th>
@@ -82,6 +83,7 @@ function ProductsPage() {
             <tbody>
               {products.map((product) => (
                 <tr key={product.product_id}>
+                  <td className="numeric-cell">{product.product_id}</td>
                   <td>{product.product_name}</td>
                   <td>{product.brand}</td>
                   <td>{product.category}</td>
