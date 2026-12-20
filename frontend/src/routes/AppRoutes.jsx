@@ -3,6 +3,8 @@ import Layout from "../components/Layout.jsx";
 import AdminPage from "../pages/AdminPage.jsx";
 import HomePage from "../pages/HomePage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
+import InventoryCreatePage from "../pages/inventory/InventoryCreatePage.jsx";
+import InventoryPage from "../pages/inventory/InventoryPage.jsx";
 import OrderDetailPage from "../pages/orders/OrderDetailPage.jsx";
 import OrdersPage from "../pages/orders/OrdersPage.jsx";
 import ProductsPage from "../pages/products/ProductsPage.jsx";
@@ -19,10 +21,12 @@ function AppRoutes() {
         <Route path="unauthorized" element={<UnauthorizedPage />} />
         <Route element={<PrivateRoute />}>
           <Route path="products" element={<ProductsPage />} />
+          <Route path="inventory" element={<InventoryPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:orderId" element={<OrderDetailPage />} />
           <Route element={<PrivateRoute allowedRoles={[1]} />}>
             <Route path="admin" element={<AdminPage />} />
+            <Route path="inventory/new" element={<InventoryCreatePage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

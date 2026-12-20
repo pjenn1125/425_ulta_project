@@ -30,6 +30,11 @@ function Header() {
           <Link className="nav-link" to="/products">
             Products
           </Link>
+          {isAuthenticated && (
+            <Link className="nav-link" to="/inventory">
+              Inventory
+            </Link>
+          )}
           {isAuthenticated ? (
             <>
               <span className="nav-link">{user.username}</span>
